@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Ranitta 💓</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(180deg,#fff 0%,#fffbe6 100%);
+    overflow: hidden;
+  }
+
+  .envelope {
+    width: 420px;
+    max-width: 95vw;
+    height: 280px;
+    position: relative;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .flap {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 55%;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    background: linear-gradient(180deg,#f7df98,#f9df7b);
+    transform-origin: top;
+    transition: transform 0.7s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    z-index: 3;
+  }
+
+  .back {
+    position: absolute; inset: 0;
+    border-radius: 14px;
+    background: #fff;
+    border: 2px solid #f6d34e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1;
+  }
+
+  .body {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity .5s;
+    z-index: 11;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .envelope.closed .flap { transform: rotateX(0deg); }
+  .envelope.open { transform: rotateX(6deg) translateY(-8px); }
+  .envelope.open .flap { transform: rotateX(-170deg); }
+  .envelope.open .body { opacity: 1; }
+
+  .flower-rain {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+    overflow: hidden;
+  }
+
+  .flower {
+    position: absolute;
+    top: -60px;
+    animation-name: fall;
+    animation-timing-function: linear;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-60px); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(100vh); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="envelope" class="envelope closed">
+  <div class="flap">Para Ranitta 💓</div>
+  <div class="back"></div>
+  <div class="body">
+    <p>Ranitta linda, ya que las flores amarillas que te doy algún día se van a marchitar, quiero darte unas flores amarillas que nunca lo hagan y que sean eternas. Te quiero muchisimo y gracias por lo linda que eres, te mereces el mundo entero.</p>
+    <p>Con amor, Andres 💛</p>
+  </div>
+</div>
+
+<div id="flowerRain" class="flower-rain"></div>
+
+<!-- Audio -->
+<audio id="song" src="la mujer que bota fuego.mp3"></audio>
+
+<script>
+  const envelope = document.getElementById('envelope');
+  const flowerRain = document.getElementById('flowerRain');
+  const song = document.getElementById('song');
+  let rainInterval = null;
+
+  function createFlower() {
+    const flower = document.createElement('div');
+    flower.className = 'flower';
+
+    const size = 20 + Math.random() * 40;
+    flower.style.width = size + 'px';
+    flower.style.height = size + 'px';
+    flower.style.left = Math.random() * window.innerWidth + 'px';
+    flower.style.transform = `rotate(${Math.random() * 360}deg)`;
+    flower.style.animationDuration = (4 + Math.random() * 4) + 's';
+
+    flower.innerHTML = `
+      <svg viewBox="0 0 120 120" width="${size}" height="${size}">
+        <circle cx="60" cy="60" r="10" fill="#6b3b12"/>
+        <g fill="#f6d34e" transform="translate(60,60)">
+          ${[...Array(12).keys()].map(n => `<g transform="rotate(${n*30}) translate(0,-25)"><ellipse rx="5" ry="12"/></g>`).join('')}
+        </g>
+      </svg>
+    `;
+
+    flower.addEventListener('animationend', () => flower.remove());
+    flowerRain.appendChild(flower);
+  }
+
+  envelope.addEventListener('click', () => {
+    envelope.classList.toggle('open');
+
+    if (envelope.classList.contains('open')) {
+      song.currentTime = 0;
+      song.play().catch(() => console.log("Se necesita interacción para reproducir audio."));
+      if (!rainInterval) rainInterval = setInterval(createFlower, 200);
+    } else {
+      if (rainInterval) { clearInterval(rainInterval); rainInterval = null; }
+      song.pause();
+    }
+  });
+</script>
+</body>
+</html>
